@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f6f3">
+<meta name="description" content="Dein persönlicher digitaler Kleiderschrank.">
+<title>myOutfits</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#20201e;background:#f7f6f3}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:25px;margin:0;letter-spacing:-1px}.sub{font-size:10px;letter-spacing:1.5px;color:#777}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 14px}
+.primary{background:#242320;color:white}.light{background:#ebe9e4;color:#242320}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}
+.stat{background:#eeece7;border-radius:13px;padding:12px}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:#777}
+nav{display:flex;gap:18px;border-bottom:1px solid #dedbd4;margin:16px 0}
+nav button{background:none;border-radius:0;padding:10px 2px;color:#777;font-size:13px}
+nav button.active{color:#222;border-bottom:2px solid #222;font-weight:700}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;border:1px solid #e8e5df;border-radius:13px;overflow:hidden}
+.photo{height:165px;background:#eeece8;display:grid;place-items:center;font-size:55px}
+.photo img{width:100%;height:100%;object-fit:contain}
+.info{padding:11px}.muted{color:#85827c;font-size:11px}.name{font-size:14px;font-weight:650;margin:3px 0}.price{font-weight:700;font-size:13px}
+.field{display:grid;gap:6px;margin:12px 0;font-size:12px;font-weight:650}
+input,select{padding:11px;border:1px solid #ddd9d1;border-radius:9px;background:white;width:100%;color:#222}
+.panel{background:#eeece7;border-radius:13px;padding:15px;margin:12px 0}
+.hidden{display:none!important}.tabs-bottom{display:flex;justify-content:space-around;border-top:1px solid #dedbd4;margin-top:22px;padding:13px 0}
+.tabs-bottom button{background:none;color:#777;font-size:11px}.tabs-bottom button.active{color:#222;font-weight:700}
+.outfit{background:white;border:1px solid #e8e5df;padding:14px;border-radius:12px;margin:10px 0}
+.ai-panel{background:#f0ece7;border:1px solid #e3dcd3;border-radius:13px;padding:14px;margin:12px 0}.ai-result{background:white;border:1px solid #e8e5df;border-radius:12px;padding:12px;margin-top:10px}.ai-result a{color:#76564b;font-weight:650}.hint{font-size:11px;color:#777;line-height:1.5}.ai-actions{display:flex;gap:8px;flex-wrap:wrap}.ai-actions button{flex:1}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:190px}}
+</style>
+</head>
+<body><main class="wrap">
+<header><div><h1>myOutfits<span style="color:#8a6b60">.</span></h1><div class="sub">YOUR PERSONAL DIGITAL CLOSET</div></div><button class="primary" id="quickAdd">＋ Add item</button></header>
+<div class="toolbar" style="justify-content:flex-end;flex-wrap:wrap"><button class="light" id="exportBackup" type="button">↓ Backup exportieren</button><button class="light" id="importBackupBtn" type="button">↑ Backup importieren</button><input id="importBackup" type="file" accept="application/json,.json" hidden></div>
+<div class="stats"><div class="stat"><b id="count">0</b><span>Items</span></div><div class="stat"><b id="total">€ 0.00</b><span>Total value</span></div><div class="stat"><b id="outcount">0</b><span>Outfits</span></div></div>
+<nav><button class="active" data-page="closet">My closet</button><button data-page="outfits">Outfits</button><button data-page="ideas">Style ideas</button></nav>
+<section id="closet">
+<div class="toolbar"><div><b>Your wardrobe</b><div class="muted" id="shown">All your pieces in one place</div></div><select id="filter" style="max-width:130px"><option>All items</option><option>Hoodies</option><option>Shirts</option><option>Pants</option><option>Shoes</option><option>Accessories</option><option>Jackets</option></select></div>
+<div class="grid" id="items"></div><p class="muted hidden" id="empty">Noch keine Kleidungsstücke. Füge dein erstes Teil hinzu!</p>
+</section>
+<section id="outfits" class="hidden"><h3>Your outfits</h3><p class="muted">Kombiniere Kleidungsstücke aus deinem Schrank.</p><div class="panel">
+<label class="field">Top<select id="picktop"></select></label><label class="field">Pants<select id="pickpants"></select></label><label class="field">Shoes<select id="pickshoes"></select></label><label class="field">Accessories<select id="pickacc"></select></label><label class="field">Outfit name<input id="outname" placeholder="z. B. Clean everyday look"></label><button class="primary" id="saveout" style="width:100%">Save outfit</button></div><div id="savedoutfits"></div></section>
+<section id="ideas" class="hidden"><h3>Style ideas</h3><div class="grid"><div class="card"><div class="photo">🤍</div><div class="info"><b>Clean look</b><p class="muted">Simple pieces, neutral tones.</p></div></div><div class="card"><div class="photo">🖤</div><div class="info"><b>Streetwear</b><p class="muted">Relaxed fits and sneakers.</p></div></div><div class="card"><div class="photo">🤎</div><div class="info"><b>Old Money</b><p class="muted">Classic, timeless combinations.</p></div></div><div class="card"><div class="photo">👟</div><div class="info"><b>Everyday</b><p class="muted">Comfort meets style.</p></div></div></div></section>
+<section id="add" class="hidden"><div class="toolbar"><h3>Add clothing</h3><button class="light" id="cancel">Cancel</button></div>
+<label class="field">Clothing photo<input type="file" id="photo" accept="image/*" capture="environment"></label><div id="preview" class="photo" style="border-radius:12px;margin:10px 0">📷</div>
+<div class="ai-panel"><b>✦ Kostenlose Produktsuche</b><p class="hint">myOutfits nutzt keine kostenpflichtige KI und keine API. Trage Name und Marke ein und öffne damit eine Google-Shopping-Suche. Die gefundenen Angebote und Preise siehst du dort und kannst sie selbst übernehmen.</p><button class="primary" id="shoppingSearch" type="button" style="width:100%">Kostenlos bei Google Shopping suchen</button><div class="hint" style="margin-top:9px">Hinweis: Die Suche öffnet Google Shopping im Browser. Die Erkennung von Marke und Modell aus dem Foto erfolgt nicht automatisch.</div></div><label class="field">Item name<input id="iname" placeholder="e.g. Black hoodie"></label><label class="field">Brand<input id="brand" placeholder="e.g. Ralph Lauren"></label><label class="field">Price (€)<input id="price" type="number" min="0" step=".01" placeholder="89.99"></label><label class="field">Category<select id="category"><option>Hoodies</option><option>Shirts</option><option>Pants</option><option>Shoes</option><option>Accessories</option><option>Jackets</option></select></label><button class="primary" id="saveitem" style="width:100%">Save to my closet</button><p class="muted">Fotos werden vor dem Speichern verkleinert. Deine Daten bleiben auf diesem Gerät gespeichert. Exportiere regelmäßig ein Backup, damit du sie bei Geräte- oder Browserwechsel wiederherstellen kannst.</p></section>
+<div class="tabs-bottom"><button class="active" data-bottom="closet">⌂<br>Closet</button><button data-bottom="outfits">▦<br>Outfits</button><button data-bottom="ideas">✧<br>Inspiration</button><button data-bottom="add">＋<br>Add item</button></div>
+<p class="muted" id="status" style="text-align:center">Dein digitaler Kleiderschrank.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), key='myoutfits-v1', DB_NAME='myOutfitsPermanentDB', DB_VERSION=1;
+let items=[],outfits=[],photoData='',db=null;
+const euro=n=>'€ '+Number(n||0).toFixed(2), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB nicht verfügbar'));return}const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('appState'))d.createObjectStore('appState')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Datenbank konnte nicht geöffnet werden'))})}
+function dbGet(){return new Promise((resolve,reject)=>{const r=db.transaction('appState','readonly').objectStore('appState').get('main');r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}
+function dbPut(state){return new Promise((resolve,reject)=>{const tx=db.transaction('appState','readwrite');tx.objectStore('appState').put(state,'main');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('Speichern fehlgeschlagen'));tx.onabort=()=>reject(tx.error||new Error('Speichern abgebrochen'))})}
+async function persist(){const state={items,outfits,savedAt:Date.now()};try{if(db){await dbPut(state)}else{localStorage.setItem(key,JSON.stringify(state))}$('status').textContent='Automatisch auf diesem Gerät gespeichert. Bitte regelmäßig ein Backup exportieren.';return true}catch(e){$('status').textContent='Speichern fehlgeschlagen. Speicherplatz möglicherweise voll. Bitte Backup prüfen und Speicher freimachen.';console.error(e);alert('Speichern fehlgeschlagen. Der Gerätespeicher könnte voll sein. Exportiere vorhandene Daten, falls möglich.');return false}}
+async function initStorage(){try{db=await openDB();let saved=await dbGet();if(!saved){try{const old=JSON.parse(localStorage.getItem(key)||'null');if(old&&(Array.isArray(old.items)||Array.isArray(old.outfits))){saved={items:old.items||[],outfits:old.outfits||[]};await dbPut({...saved,savedAt:Date.now()});}}catch(e){console.warn('Alte lokale Daten konnten nicht übernommen werden',e)}}if(saved){items=Array.isArray(saved.items)?saved.items:[];outfits=Array.isArray(saved.outfits)?saved.outfits:[]} $('status').textContent='Deine Daten werden sicher im App-Speicher dieses Geräts gespeichert.'}catch(e){console.warn('IndexedDB nicht verfügbar; verwende lokalen Ersatzspeicher.',e);try{const saved=JSON.parse(localStorage.getItem(key)||'{}');items=saved.items||[];outfits=saved.outfits||[]}catch(_){items=[];outfits=[]}$('status').textContent='Lokaler Ersatzspeicher aktiv. Für große Fotos ist IndexedDB erforderlich.'}render()}
+function page(p){['closet','outfits','ideas','add'].forEach(x=>$(x).classList.toggle('hidden',x!==p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('[data-bottom]').forEach(b=>b.classList.toggle('active',b.dataset.bottom===p))}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));document.querySelectorAll('[data-bottom]').forEach(b=>b.onclick=()=>page(b.dataset.bottom));$('quickAdd').onclick=()=>page('add');$('cancel').onclick=()=>page('closet');
+function render(){
+$('count').textContent=items.length;$('total').textContent=euro(items.reduce((a,x)=>a+Number(x.price||0),0));$('outcount').textContent=outfits.length;
+let f=$('filter').value,arr=items.filter(x=>f==='All items'||x.cat===f);$('shown').textContent=arr.length+' pieces in your wardrobe';$('empty').classList.toggle('hidden',arr.length>0);
+$('items').innerHTML=arr.map(x=>`<article class="card"><div class="photo">${x.img?`<img src="${x.img}" alt="">`:'👕'}</div><div class="info"><div class="muted">${esc(x.brand)}</div><div class="name">${esc(x.name)}</div><div class="price">${euro(x.price)}</div><div class="toolbar"><span class="muted">${esc(x.cat)}</span><button class="light" data-del="${x.id}" style="padding:5px 9px">✕</button></div></div></article>`).join('');
+[['picktop',['Hoodies','Shirts','Jackets']],['pickpants',['Pants']],['pickshoes',['Shoes']],['pickacc',['Accessories']]].forEach(([id,cats])=>{let old=$(id).value;$(id).innerHTML='<option value="">Choose item</option>'+items.filter(x=>cats.includes(x.cat)).map(x=>`<option value="${x.id}">${esc(x.name)} — ${euro(x.price)}</option>`).join('');$(id).value=old});
+$('savedoutfits').innerHTML=outfits.map(o=>`<div class="outfit"><b>${esc(o.name)}</b><p class="muted">${o.items.map(x=>esc(x.name)).join(' · ')}</p><b>${euro(o.items.reduce((s,x)=>s+Number(x.price||0),0))}</b></div>`).join('')||'<p class="muted">Deine gespeicherten Outfits erscheinen hier.</p>';
+}
+$('filter').onchange=render;$('items').onclick=async e=>{let b=e.target.closest('[data-del]');if(!b)return;items=items.filter(x=>String(x.id)!==String(b.dataset.del));await persist();render()};
+async function compressImage(file){if(!file.type.startsWith('image/'))throw new Error('Bitte eine Bilddatei auswählen.');const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Foto konnte nicht gelesen werden.'));reader.readAsDataURL(file)});const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Bildformat konnte nicht verarbeitet werden.'));image.src=dataUrl});const max=1500,scale=Math.min(1,max/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',0.82)}
+$('photo').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{$('status').textContent='Foto wird verkleinert …';photoData=await compressImage(file);$('preview').innerHTML=`<img src="${photoData}" style="width:100%;height:100%;object-fit:contain">`;$('status').textContent='Foto vorbereitet und verkleinert.'}catch(err){photoData='';alert(err.message||'Foto konnte nicht geladen werden.');e.target.value=''}};
+$('shoppingSearch').onclick=()=>{const name=$('iname').value.trim(),brand=$('brand').value.trim();const query=[brand,name].filter(Boolean).join(' ')||$('category').value;if(!query){alert('Bitte zuerst Name oder Marke eingeben.');return}window.open('https://www.google.com/search?tbm=shop&q='+encodeURIComponent(query),'_blank','noopener')};
+$('saveitem').onclick=async()=>{let name=$('iname').value.trim();if(!name){alert('Bitte einen Namen eingeben.');return}const item={id:Date.now(),name,brand:$('brand').value||'Unknown brand',price:Number($('price').value)||0,cat:$('category').value,img:photoData};items.unshift(item);const ok=await persist();if(!ok){items.shift();return}['iname','brand','price','photo'].forEach(id=>$(id).value='');photoData='';$('preview').textContent='📷';render();page('closet');$('status').textContent='Kleidungsstück gespeichert.'};
+$('saveout').onclick=async()=>{let ids=['picktop','pickpants','pickshoes','pickacc'].map(id=>Number($(id).value)).filter(Boolean);if(!ids.length){alert('Wähle mindestens ein Kleidungsstück.');return}const outfit={name:$('outname').value.trim()||'My outfit',items:ids.map(id=>items.find(x=>x.id===id)).filter(Boolean)};outfits.unshift(outfit);const ok=await persist();if(!ok){outfits.shift();return}$('outname').value='';render();$('status').textContent='Outfit gespeichert.'};
+$('exportBackup').onclick=()=>{const backup={app:'myOutfits',version:1,exportedAt:new Date().toISOString(),items,outfits};const blob=new Blob([JSON.stringify(backup)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='myOutfits-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);$('status').textContent='Backup wurde exportiert. Bewahre die Datei sicher auf.'};
+$('importBackupBtn').onclick=()=> $('importBackup').click();
+$('importBackup').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.items)||!Array.isArray(data.outfits))throw new Error('Das ist keine gültige myOutfits-Backupdatei.');if(!confirm('Backup importieren? Deine aktuell gespeicherten Teile und Outfits werden dadurch ersetzt.'))return;const oldItems=items,oldOutfits=outfits;items=data.items;outfits=data.outfits;const ok=await persist();if(!ok){items=oldItems;outfits=oldOutfits;return}render();$('status').textContent='Backup erfolgreich importiert.'}catch(err){alert(err.message||'Backup konnte nicht importiert werden.')}finally{e.target.value=''}};
+initStorage();
+</script></body></html>
